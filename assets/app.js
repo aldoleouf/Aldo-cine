@@ -65,6 +65,7 @@ const findEntry = id => entries.find(e => String(e.id) === String(id));
 function persist() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(entries)); }
   catch { notify("Impossible d’enregistrer : stockage du navigateur plein ou bloqué"); }
+  window.dispatchEvent(new Event("aldocine:saved")); // déclenche la sauvegarde automatique sur le serveur
 }
 function save() { persist(); render(); }
 
@@ -886,9 +887,50 @@ async function enrichLibrary() {
   }
   enriching = false;
   if (changed) { persist(); render(); if (detailId) renderDetail(); }
+  if (changed === queue.length && entries.some(e => !e.detailsAt && e.title)) enrichSoon(); // grosse importation : lot suivant
 }
 
 /* ---------- Import / export ---------- */
+/* Fusionne une liste de titres dans la bibliothèque, sans doublons (fichier JSON, import BetaSeries). */
+function mergeItems(data) {
+  const validStatuses = STATUS_ORDER, validCompanies = ["solo", "duo"];
+  const usedIds = new Set(entries.map(e => String(e.id)));
+  let added = 0, updated = 0, skipped = 0;
+  for (const item of data) {
+    if (!item.title.trim()) { skipped++; continue; }
+    const type = item.type === "tv" ? "tv" : "movie";
+    const existing = findDuplicate({ ...item, type });
+    if (existing) {
+      let changed = false;
+      const set = (field, value) => { if (JSON.stringify(existing[field]) !== JSON.stringify(value)) { existing[field] = value; changed = true; } };
+      for (const field of ["title", "year", "poster", "overview", "releaseDate", "tmdbId", "betaseriesId"]) if (item[field] !== undefined && item[field] !== null && String(item[field]).trim() !== "") set(field, item[field]);
+      for (const field of ["runtime", "episodeRuntime", "episodes", "seasons"]) if (Number(item[field]) > 0) set(field, Number(item[field]));
+      if (Array.isArray(item.genres) && item.genres.length) set("genres", normalizeGenres(item.genres));
+      if (validStatuses.includes(item.status)) set("status", item.status);
+      if (typeof item.watchedAt === "string" && item.watchedAt.trim()) set("watchedAt", item.watchedAt);
+      else if (item.status === "todo" && typeof item.watchedAt === "string") set("watchedAt", "");
+      if (typeof item.cinema === "boolean") set("cinema", item.cinema);
+      if (validCompanies.includes(item.company)) set("company", item.company);
+      if (changed) updated++; else skipped++;
+    } else {
+      let id = String(item.id || "");
+      if (!id || usedIds.has(id)) id = makeId();
+      usedIds.add(id);
+      entries.push({
+        ...item, id, type, addedAt: typeof item.addedAt === "string" && item.addedAt ? item.addedAt : new Date().toISOString(),
+        genres: Array.isArray(item.genres) ? normalizeGenres(item.genres) : [],
+        status: validStatuses.includes(item.status) ? item.status : "todo",
+        watchedAt: typeof item.watchedAt === "string" ? item.watchedAt : "",
+        cinema: typeof item.cinema === "boolean" ? item.cinema : false,
+        company: validCompanies.includes(item.company) ? item.company : ""
+      });
+      added++;
+    }
+  }
+  save();
+  enrichSoon();
+  return { added, updated, skipped };
+}
 $("exportBtn").onclick = () => {
   try {
     const blob = new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" });
@@ -913,43 +955,8 @@ $("importFile").onchange = async ev => {
       ok: "Fusionner", cancel: "Annuler"
     });
     if (!yes) return;
-    const validStatuses = STATUS_ORDER, validCompanies = ["solo", "duo"];
-    const usedIds = new Set(entries.map(e => String(e.id)));
-    let added = 0, updated = 0, skipped = 0;
-    for (const item of data) {
-      if (!item.title.trim()) { skipped++; continue; }
-      const type = item.type === "tv" ? "tv" : "movie";
-      const existing = findDuplicate({ ...item, type });
-      if (existing) {
-        let changed = false;
-        const set = (field, value) => { if (JSON.stringify(existing[field]) !== JSON.stringify(value)) { existing[field] = value; changed = true; } };
-        for (const field of ["title", "year", "poster", "overview", "releaseDate", "tmdbId"]) if (item[field] !== undefined && item[field] !== null && String(item[field]).trim() !== "") set(field, item[field]);
-        for (const field of ["runtime", "episodeRuntime", "episodes", "seasons"]) if (Number(item[field]) > 0) set(field, Number(item[field]));
-        if (Array.isArray(item.genres) && item.genres.length) set("genres", normalizeGenres(item.genres));
-        if (validStatuses.includes(item.status)) set("status", item.status);
-        if (typeof item.watchedAt === "string" && item.watchedAt.trim()) set("watchedAt", item.watchedAt);
-        else if (item.status === "todo" && typeof item.watchedAt === "string") set("watchedAt", "");
-        if (typeof item.cinema === "boolean") set("cinema", item.cinema);
-        if (validCompanies.includes(item.company)) set("company", item.company);
-        if (changed) updated++; else skipped++;
-      } else {
-        let id = String(item.id || "");
-        if (!id || usedIds.has(id)) id = makeId();
-        usedIds.add(id);
-        entries.push({
-          ...item, id, type,
-          genres: Array.isArray(item.genres) ? normalizeGenres(item.genres) : [],
-          status: validStatuses.includes(item.status) ? item.status : "todo",
-          watchedAt: typeof item.watchedAt === "string" ? item.watchedAt : "",
-          cinema: typeof item.cinema === "boolean" ? item.cinema : false,
-          company: validCompanies.includes(item.company) ? item.company : ""
-        });
-        added++;
-      }
-    }
-    save();
+    const { added, updated, skipped } = mergeItems(data);
     notify(added + " ajouté(s), " + updated + " mis à jour, " + skipped + " inchangé(s)");
-    enrichSoon();
   } catch { notify("Fichier JSON invalide ou incompatible"); }
   finally { ev.target.value = ""; }
 };
@@ -1039,7 +1046,10 @@ function render() {
 }
 
 /* Interface publique utilisée par wrapped.js */
-window.AldoCine = { get entries() { return entries; }, openModal, closeModal, posterSrc, today, ticketHtml, notify, go };
+window.AldoCine = {
+  get entries() { return entries; }, openModal, closeModal, posterSrc, today, ticketHtml, notify, go, ask, plural, esc, mergeItems, findDuplicate,
+  replaceEntries(list) { entries = list; save(); enrichSoon(); }
+};
 
 render();
 { // Raccourcis de l'application installée (?page=todo, ?page=stats)

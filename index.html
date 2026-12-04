@@ -24,6 +24,7 @@
       <button id="searchOpen" type="button">＋ Ajouter</button>
       <button class="secondary" id="exportBtn" type="button">Exporter</button>
       <button class="secondary" id="importBtn" type="button">Importer</button>
+      <button class="secondary" id="backupOpen" type="button">☁︎ Sauvegardes</button>
       <input id="importFile" type="file" accept="application/json,.json" class="hidden">
     </div>
   </header>
@@ -101,7 +102,7 @@
     <div class="panel"><h2>Répartition</h2><div id="statsDetails"></div></div>
   </section>
 
-  <footer class="muted">Aldo Ciné · données enregistrées dans ce navigateur — pense à exporter régulièrement</footer>
+  <footer class="muted">Aldo Ciné · données enregistrées dans ce navigateur et sauvegardées automatiquement sur le serveur (☁︎ Sauvegardes)</footer>
 </main>
 
 <nav class="bottom-nav" id="nav" aria-label="Navigation principale">
@@ -180,6 +181,25 @@
   <div class="modal-card detail-card" id="detailContent"></div>
 </div>
 
+<!-- Sauvegardes sur le serveur et import BetaSeries -->
+<div id="backupDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+  <div class="modal-card">
+    <button class="secondary modal-close" type="button" data-close aria-label="Fermer">×</button>
+    <h2 id="backupTitle">Sauvegardes</h2>
+    <p class="muted" id="backupInfo">Ta bibliothèque est sauvegardée automatiquement sur le serveur après chaque modification.</p>
+    <button id="backupNow" type="button">☁︎ Sauvegarder maintenant</button>
+    <h3 class="backup-h">Restaurer une sauvegarde</h3>
+    <p class="muted">Les 20 dernières versions sont conservées. La restauration remplace la bibliothèque de cet appareil.</p>
+    <div id="backupList" class="backup-list"></div>
+    <h3 class="backup-h">Importer depuis BetaSeries</h3>
+    <p class="muted">Récupère les films et séries marqués comme vus sur ton profil BetaSeries (il doit être public). Les titres déjà présents ne sont pas dupliqués.</p>
+    <div class="field"><label for="bsLogin">Pseudo BetaSeries</label><input id="bsLogin" autocomplete="username" placeholder="Ton pseudo"></div>
+    <label class="check"><input id="bsTodo" type="checkbox"> Importer aussi les films « à voir »</label>
+    <button id="bsImport" type="button" class="secondary">Importer depuis BetaSeries</button>
+    <p class="muted" id="bsResult" role="status"></p>
+  </div>
+</div>
+
 <!-- Confirmation (remplace window.confirm) -->
 <div id="confirmDialog" class="modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
   <div class="modal-card confirm-card">
@@ -215,5 +235,6 @@
 <script src="/assets/pixelfx.js"></script>
 <script src="/assets/pixel-effects.js"></script>
 <script src="/assets/wrapped-link.js"></script>
+<script src="/assets/backup.js"></script>
 </body>
 </html>
