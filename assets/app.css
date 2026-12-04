@@ -396,3 +396,11 @@ button.counter[data-filter]:after{content:"↗";position:absolute;right:12px;top
 .ac-hero-shade{z-index:0}
 .pfx-crt{position:fixed;z-index:3000}
 @media (prefers-reduced-motion: reduce){.pfx{display:none}}
+
+/* Sauvegardes */
+.backup-h{margin:22px 0 4px;font-size:17px}
+.backup-list{display:grid;gap:8px;margin:12px 0}
+.backup-item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.backup-item span{display:grid;gap:2px}
+.backup-item small{color:var(--muted);font-weight:400}
+#confirmMessage{white-space:pre-line}
