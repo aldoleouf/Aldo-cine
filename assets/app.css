@@ -404,3 +404,23 @@ button.counter[data-filter]:after{content:"↗";position:absolute;right:12px;top
 .backup-item span{display:grid;gap:2px}
 .backup-item small{color:var(--muted);font-weight:400}
 #confirmMessage{white-space:pre-line}
+
+/* Sélection multiple */
+.bulk-bar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 10px);width:min(calc(100% - 20px),760px);max-height:calc(100dvh - var(--nav-h) - 30px);overflow-y:auto;background:#1c1c22f2;border:1px solid #4a4a54;border-radius:20px;padding:12px 14px;box-shadow:0 18px 50px #000b;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:grid;gap:8px}
+.bulk-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.bulk-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.bulk-fields .field{margin:0}
+body.selecting .app{padding-bottom:calc(var(--nav-h) + 300px)}
+body.selecting .item .quick{display:none}
+body.selecting .item{--lift:0px}
+/* En mode sélection : liste compacte de titres, sans affiches, une case à cocher par ligne */
+body.selecting .page .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;overflow:visible;scroll-snap-type:none;padding:2px 0 12px}
+body.selecting .page .item{flex:none;width:auto;flex-direction:row;align-items:center;border-radius:12px;transform:none;padding:0 0 0 44px;min-height:52px}
+body.selecting .page .item:hover{box-shadow:none;border-color:#ffffff40}
+body.selecting .page .poster-wrap,body.selecting .page .release-info{display:none}
+body.selecting .page .itembody{padding:8px 12px 8px 0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 8px}
+body.selecting .page .item h3{font-size:15px;flex:1 1 100%}
+body.selecting .page .item .pill{margin:0;font-size:11px}
+body.selecting .page .item::after{content:"";position:absolute;top:50%;left:12px;margin-top:-11px;width:22px;height:22px;border-radius:50%;border:2px solid #8a8a94;background:transparent}
+body.selecting .page .item.picked{border-color:var(--accent);background:#2a2a31;box-shadow:none}
+body.selecting .page .item.picked::after{border-color:var(--accent);background:var(--accent);content:"✓";color:#111;font-weight:900;font-size:13px;display:grid;place-items:center}

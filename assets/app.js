@@ -159,6 +159,8 @@ function go(page) {
   if (page === "todo") drawTodo();
   if (page === "stats") drawStats();
   if (page === "suggestions") drawSuggestions();
+  if (selecting && page !== "library" && page !== "todo") setSelecting(false);
+  else if (selecting) { selection.clear(); syncBulk(); }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.page)));
@@ -199,7 +201,8 @@ function releaseInfo(e) {
   return '<div class="release-info">Sortie : ' + esc(frDate(release)) + " · <b>dans " + plural(days, "jour", "jours") + "</b></div>";
 }
 function card(e) {
-  return '<article class="item" role="button" tabindex="0" data-tilt data-open="' + esc(e.id) + '" aria-label="Ouvrir la fiche de ' + esc(e.title) + '">'
+  const picked = selection.has(String(e.id));
+  return '<article class="item' + (picked ? " picked" : "") + '" role="button" tabindex="0" data-tilt data-open="' + esc(e.id) + '" aria-label="Ouvrir la fiche de ' + esc(e.title) + '">'
     + '<div class="poster-wrap">' + posterImg(e) + (e.cinema && e.status !== "todo" ? '<span class="badge">🎬 Ciné</span>' : "") + "</div>"
     + '<div class="itembody"><h3>' + esc(e.title) + '</h3><div class="muted">' + typeLabel(e) + (e.year ? " · " + esc(e.year) : "") + "</div>"
     + '<span class="pill ' + esc(e.status) + '">' + (STATUS_LABELS[e.status] || "") + "</span>"
@@ -217,6 +220,84 @@ document.addEventListener("error", ev => {
   box.textContent = img.dataset.fallback;
   img.replaceWith(box);
 }, true);
+/* ---------- Sélection multiple : modifier plusieurs œuvres d'un coup ---------- */
+const selection = new Set();
+let selecting = false;
+function setSelecting(on) {
+  selecting = on;
+  if (!on) selection.clear();
+  document.body.classList.toggle("selecting", on);
+  $("bulkBar").classList.toggle("hidden", !on);
+  document.querySelectorAll("[data-select-mode]").forEach(b => { b.textContent = on ? "✕ Terminer la sélection" : "☑︎ Sélectionner"; });
+  if (on) { ["bulkStatus", "bulkCompany", "bulkCinema", "bulkDate"].forEach(id => { $(id).value = ""; }); }
+  syncBulk();
+  refreshCards();
+}
+function refreshCards() {
+  document.querySelectorAll(".item[data-open]").forEach(el => {
+    const on = selection.has(el.dataset.open);
+    el.classList.toggle("picked", on);
+    el.setAttribute("aria-pressed", selecting ? String(on) : "false");
+  });
+}
+function syncBulk() {
+  const n = selection.size, status = $("bulkStatus").value;
+  $("bulkCount").textContent = n ? plural(n, "titre sélectionné", "titres sélectionnés") : "Touche les affiches à modifier";
+  $("bulkApply").disabled = $("bulkDelete").disabled = !n;
+  const todo = status === "todo";
+  ["bulkDate", "bulkCompany", "bulkCinema"].forEach(id => { $(id).disabled = todo; });
+}
+const visibleCards = () => [...document.querySelectorAll(".page:not(.hidden) .item[data-open]")];
+document.addEventListener("click", ev => {
+  const toggle = ev.target.closest("[data-select-mode]");
+  if (toggle) { setSelecting(!selecting); return; }
+  if (!selecting) return;
+  const c = ev.target.closest(".page .item[data-open]");
+  if (!c) return;
+  // En mode sélection, toucher une affiche la coche au lieu d'ouvrir la fiche.
+  ev.preventDefault(); ev.stopPropagation();
+  const id = c.dataset.open;
+  if (selection.has(id)) selection.delete(id); else selection.add(id);
+  refreshCards(); syncBulk();
+}, true);
+document.addEventListener("keydown", ev => {
+  if (!selecting || (ev.key !== "Enter" && ev.key !== " ")) return;
+  const c = ev.target.closest && ev.target.closest(".page .item[data-open]");
+  if (c && ev.target === c) { ev.preventDefault(); ev.stopPropagation(); c.click(); }
+}, true);
+["bulkStatus", "bulkDate", "bulkCompany", "bulkCinema"].forEach(id => $(id).addEventListener("input", syncBulk));
+$("bulkAll").onclick = () => { visibleCards().forEach(c => selection.add(c.dataset.open)); refreshCards(); syncBulk(); };
+$("bulkNone").onclick = () => { selection.clear(); refreshCards(); syncBulk(); };
+$("bulkExit").onclick = () => setSelecting(false);
+$("bulkApply").onclick = async () => {
+  const status = $("bulkStatus").value, date = $("bulkDate").value, company = $("bulkCompany").value, cinema = $("bulkCinema").value;
+  if (!status && !date && !company && !cinema) { notify("Choisis ce qu’il faut changer"); return; }
+  const list = [...selection].map(findEntry).filter(Boolean);
+  const changes = [status && "catégorie : " + STATUS_LABELS[status], status !== "todo" && date && "vu le " + frDate(date), status !== "todo" && company && (company === "duo" ? "à deux" : "en solo"), status !== "todo" && cinema && (cinema === "yes" ? "vu au cinéma" : "pas au cinéma")].filter(Boolean);
+  if (!(await ask({ title: "Modifier " + plural(list.length, "titre", "titres") + " ?", message: changes.join(" · "), ok: "Appliquer" }))) return;
+  let undated = 0;
+  for (const e of list) {
+    if (status) e.status = status;
+    if (e.status === "todo") { e.watchedAt = ""; e.cinema = false; e.company = ""; continue; }
+    if (date) e.watchedAt = date;
+    else if (!e.watchedAt && status) undated++;
+    if (company) e.company = company;
+    if (cinema) e.cinema = cinema === "yes";
+  }
+  save();
+  setSelecting(false);
+  notify(plural(list.length, "titre modifié", "titres modifiés") + (undated ? " · " + undated + " sans date de visionnage" : ""));
+};
+$("bulkDelete").onclick = async () => {
+  const list = [...selection].map(findEntry).filter(Boolean);
+  if (!(await ask({ title: "Supprimer " + plural(list.length, "titre", "titres") + " ?", message: list.slice(0, 8).map(e => "« " + e.title + " »").join(", ") + (list.length > 8 ? "…" : "") + "\nCette action est définitive (sauf restauration d’une sauvegarde).", ok: "Supprimer", danger: true }))) return;
+  const ids = new Set(list.map(e => String(e.id)));
+  entries = entries.filter(e => !ids.has(String(e.id)));
+  save();
+  setSelecting(false);
+  notify(plural(list.length, "titre supprimé", "titres supprimés"));
+};
+
 const cardRow = list => '<div class="cards">' + list.map(card).join("") + "</div>";
 
 document.addEventListener("click", ev => {
@@ -1037,6 +1118,7 @@ async function drawSuggestions() {
 
 /* ---------- Rendu global et démarrage ---------- */
 ["manualStatus", "viewingStatus", "editStatus"].forEach(id => { $(id).innerHTML = statusOptions(); });
+$("bulkStatus").insertAdjacentHTML("beforeend", statusOptions());
 function render() {
   fillYears();
   renderHome();
