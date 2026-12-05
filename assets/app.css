@@ -404,3 +404,16 @@ button.counter[data-filter]:after{content:"↗";position:absolute;right:12px;top
 .backup-item span{display:grid;gap:2px}
 .backup-item small{color:var(--muted);font-weight:400}
 #confirmMessage{white-space:pre-line}
+
+/* Sélection multiple */
+.bulk-bar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 10px);width:min(calc(100% - 20px),760px);max-height:calc(100dvh - var(--nav-h) - 30px);overflow-y:auto;background:#1c1c22f2;border:1px solid #4a4a54;border-radius:20px;padding:12px 14px;box-shadow:0 18px 50px #000b;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:grid;gap:8px}
+.bulk-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.bulk-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.bulk-fields .field{margin:0}
+body.selecting .app{padding-bottom:calc(var(--nav-h) + 300px)}
+body.selecting .item .quick{display:none}
+body.selecting .item{--lift:0px}
+body.selecting .item::after{content:"";position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#0008;box-shadow:0 2px 8px #0009}
+.item.picked{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+body.selecting .item.picked::after{background:var(--accent);content:"✓";color:#111;font-weight:900;font-size:14px;display:grid;place-items:center}
+body.selecting .item:not(.picked) .poster-wrap{opacity:.7}

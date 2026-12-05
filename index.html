@@ -67,7 +67,7 @@
         </select></div>
         <div class="field"><label for="filterSearch">Rechercher un titre</label><input id="filterSearch" type="search" placeholder="Titre…" autocomplete="off"></div>
       </div>
-      <div class="row"><span class="muted" id="filterSummary"></span><button class="secondary" id="resetFilters" type="button">Réinitialiser</button></div>
+      <div class="row"><span class="muted" id="filterSummary"></span><div class="row"><button class="secondary" type="button" data-select-mode>☑︎ Sélectionner</button><button class="secondary" id="resetFilters" type="button">Réinitialiser</button></div></div>
     </div>
     <div id="libraryList"></div>
   </section>
@@ -75,7 +75,7 @@
   <!-- À voir -->
   <section id="todo" class="page hidden">
     <div class="panel">
-      <div class="row"><h2>Ma liste à voir</h2><button id="addTodo" type="button">＋ Ajouter un titre</button></div>
+      <div class="row"><h2>Ma liste à voir</h2><div class="row"><button class="secondary" type="button" data-select-mode>☑︎ Sélectionner</button><button id="addTodo" type="button">＋ Ajouter un titre</button></div></div>
       <p class="muted">Les films et séries que tu veux découvrir.</p>
       <div id="todoList"></div>
     </div>
@@ -225,6 +225,18 @@
     <div class="aw-gallery" id="awGallery" aria-label="Affiches des titres de cette fiche"></div>
   </div>
 </section>
+
+<!-- Barre de modification groupée (mode sélection) -->
+<div id="bulkBar" class="bulk-bar hidden" role="region" aria-label="Modifier la sélection">
+  <div class="bulk-head"><strong id="bulkCount">0 sélectionné</strong><div class="row"><button class="secondary small" id="bulkAll" type="button">Tout sélectionner</button><button class="secondary small" id="bulkNone" type="button">Aucun</button><button class="secondary small" id="bulkExit" type="button">Terminer</button></div></div>
+  <div class="bulk-fields">
+    <div class="field"><label for="bulkStatus">Catégorie</label><select id="bulkStatus"><option value="">Ne pas changer</option></select></div>
+    <div class="field"><label for="bulkDate">Date du visionnage</label><input id="bulkDate" type="date" title="Laisser vide pour garder la date actuelle"></div>
+    <div class="field"><label for="bulkCompany">Avec qui ?</label><select id="bulkCompany"><option value="">Ne pas changer</option><option value="solo">En solo</option><option value="duo">À deux</option></select></div>
+    <div class="field"><label for="bulkCinema">Cinéma</label><select id="bulkCinema"><option value="">Ne pas changer</option><option value="yes">Vu au cinéma</option><option value="no">Pas au cinéma</option></select></div>
+  </div>
+  <div class="row"><button id="bulkApply" type="button">Appliquer à la sélection</button><button class="danger" id="bulkDelete" type="button">Supprimer</button></div>
+</div>
 
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <div id="tooltip" class="tooltip hidden" aria-hidden="true"></div>
