@@ -187,6 +187,12 @@
     <button class="secondary modal-close" type="button" data-close aria-label="Fermer">×</button>
     <h2 id="backupTitle">Sauvegardes</h2>
     <p class="muted" id="backupInfo">Ta bibliothèque est sauvegardée automatiquement sur la seedbox après chaque modification.</p>
+    <h3 class="backup-h">Seedbox</h3>
+    <p class="muted">Les mêmes identifiants que dans 1 seconde. Ils restent dans ce navigateur (à saisir une fois par appareil).</p>
+    <div class="field"><label for="sbUser">Identifiant</label><input id="sbUser" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+    <div class="field"><label for="sbPassword">Mot de passe</label><input id="sbPassword" type="password" autocomplete="current-password"></div>
+    <button id="sbSave" type="button" class="secondary">Enregistrer et tester</button>
+    <p class="muted" id="sbResult" role="status"></p>
     <button id="backupNow" type="button">☁︎ Sauvegarder sur la seedbox</button>
     <h3 class="backup-h">Restaurer une sauvegarde</h3>
     <p class="muted">Toutes les versions sont gardées sur la seedbox (les 50 dernières sont proposées ici). La restauration remplace la bibliothèque de cet appareil.</p>

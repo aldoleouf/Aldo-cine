@@ -6,29 +6,36 @@ import SftpClient from "ssh2-sftp-client";
 //   <dossier>/sauvegardes/<date>-<auto|manuelle>.json.gz   une sauvegarde (JSON de la bibliothèque, gzip)
 //   <dossier>/index.json                                    la liste des sauvegardes (plus récente en premier) avec leurs compteurs
 // Chaque fichier passe par un .part dont la taille est vérifiée avant qu'il prenne son vrai nom.
-// Variables Vercel : SEEDBOX_HOST, SEEDBOX_PORT, SEEDBOX_USER, SEEDBOX_PASSWORD,
+// L'identifiant et le mot de passe sont saisis dans l'application (gardés dans le navigateur) et envoyés à chaque
+// requête dans les en-têtes x-seedbox-user / x-seedbox-password ; ils ne sont stockés nulle part sur le serveur.
+// Variables Vercel : SEEDBOX_HOST, SEEDBOX_PORT (l'adresse est fixée ici : l'API ne peut joindre que cette seedbox),
 //   SEEDBOX_ROOT (dossier, par défaut « /data/Aldo Ciné »),
 //   SEEDBOX_HOSTKEY (optionnel : empreinte SHA-256 du serveur, en hexadécimal ; vérifiée à chaque connexion),
+//   SEEDBOX_USER / SEEDBOX_PASSWORD (optionnels : utilisés si l'application n'envoie pas d'identifiants),
 //   BACKUP_TOKEN (optionnel : code demandé par l'application avant de lire ou d'écrire une sauvegarde).
 const LIST = 50;                    // sauvegardes proposées à la restauration
 const MAX_BYTES = 4 * 1024 * 1024;  // taille compressée maximale d'une sauvegarde
 
-function config() {
+const header = (req, name) => { try { return decodeURIComponent(req.headers[name] || ""); } catch { return ""; } };
+
+function config(req) {
   const env = process.env;
+  const user = header(req, "x-seedbox-user"), password = header(req, "x-seedbox-password");
   const c = {
     host: env.SEEDBOX_HOST || "",
     port: Number(env.SEEDBOX_PORT) || 9916,
-    username: env.SEEDBOX_USER || "",
-    password: env.SEEDBOX_PASSWORD || "",
+    username: user || env.SEEDBOX_USER || "",
+    password: user ? password : env.SEEDBOX_PASSWORD || "",
     root: (env.SEEDBOX_ROOT || "/data/Aldo Ciné").replace(/\/+$/, ""),
     hostKey: (env.SEEDBOX_HOSTKEY || "").replace(/[^0-9a-f]/gi, "").toLowerCase()
   };
-  if (!c.host || !c.username || !c.password || !c.root.startsWith("/")) throw Object.assign(new Error("Seedbox not configured"), { code: "NO_SEEDBOX" });
+  if (!c.host || !c.root.startsWith("/")) throw Object.assign(new Error("Seedbox not configured"), { code: "NO_SEEDBOX" });
+  if (!c.username || !c.password) throw Object.assign(new Error("Seedbox credentials missing"), { code: "NO_LOGIN" });
   return c;
 }
 
-async function connect() {
-  const c = config();
+async function connect(req) {
+  const c = config(req);
   const sftp = new SftpClient("aldo-cine");
   let seen = "";
   await sftp.connect({
@@ -38,6 +45,7 @@ async function connect() {
     hostVerifier: hash => { seen = String(hash).toLowerCase(); return !c.hostKey || seen === c.hostKey; }
   }).catch(error => {
     if (c.hostKey && seen && seen !== c.hostKey) throw Object.assign(new Error("Host key mismatch: " + seen), { code: "HOSTKEY" });
+    if (/authentication/i.test(error.message)) throw Object.assign(new Error("Seedbox login refused"), { code: "BAD_LOGIN" });
     throw error;
   });
   if (!c.hostKey) console.log("Empreinte de la seedbox (à mettre dans SEEDBOX_HOSTKEY) : " + seen);
@@ -93,7 +101,7 @@ export default async function handler(req, res) {
   }
   let conn;
   try {
-    conn = await connect();
+    conn = await connect(req);
     const { sftp, root } = conn;
     const index = await readIndex(sftp, root);
 
@@ -131,7 +139,9 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, unchanged: false, ...summary(entry, 0) });
   } catch (error) {
     console.error("backup failed", error);
-    if (error.code === "NO_SEEDBOX") return res.status(503).json({ error: "La seedbox n’est pas encore configurée dans Vercel (SEEDBOX_HOST, SEEDBOX_USER, SEEDBOX_PASSWORD…)." });
+    if (error.code === "NO_SEEDBOX") return res.status(503).json({ error: "L’adresse de la seedbox n’est pas configurée dans Vercel (SEEDBOX_HOST)." });
+    if (error.code === "NO_LOGIN") return res.status(403).json({ error: "Renseigne l’identifiant et le mot de passe de ta seedbox.", code: "NO_LOGIN" });
+    if (error.code === "BAD_LOGIN") return res.status(403).json({ error: "La seedbox a refusé l’identifiant ou le mot de passe.", code: "BAD_LOGIN" });
     if (error.code === "HOSTKEY") return res.status(502).json({ error: "L’empreinte de la seedbox a changé. Par sécurité, rien n’est envoyé." });
     return res.status(502).json({ error: "La seedbox ne répond pas ou refuse la connexion." });
   } finally {

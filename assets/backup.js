@@ -8,14 +8,16 @@
   if (!app) return;
   const $ = id => document.getElementById(id);
   const LAST_KEY = "aldoCineLastServerBackup", COUNT_KEY = "aldoCineLastServerBackupCount", TOKEN_KEY = "aldoCineBackupToken", SIG_KEY = "aldoCineLastServerBackupSig";
-  const BS_LOGIN_KEY = "aldoCineBetaSeriesLogin";
+  const BS_LOGIN_KEY = "aldoCineBetaSeriesLogin", SB_USER_KEY = "aldoCineSeedboxUser", SB_PASS_KEY = "aldoCineSeedboxPassword";
+  const hasLogin = () => !!(get(SB_USER_KEY) && get(SB_PASS_KEY));
   const get = k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
   const put = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sans importance */ } };
   const fmt = iso => new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const signature = list => { const s = JSON.stringify(list); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return s.length + ":" + (h >>> 0); };
 
   async function backupFetch(url, options = {}, retry = true) {
-    const response = await fetch(url, { ...options, cache: "no-store", headers: { ...(options.headers || {}), "x-backup-token": get(TOKEN_KEY) } });
+    const response = await fetch(url, { ...options, cache: "no-store", headers: { ...(options.headers || {}), "x-backup-token": get(TOKEN_KEY),
+      "x-seedbox-user": encodeURIComponent(get(SB_USER_KEY)), "x-seedbox-password": encodeURIComponent(get(SB_PASS_KEY)) } });
     if (response.status === 401 && retry) {
       const code = prompt("Code de sauvegarde (variable BACKUP_TOKEN dans Vercel) :");
       if (!code) throw new Error("Code de sauvegarde requis.");
@@ -31,14 +33,16 @@
     const last = get(LAST_KEY);
     $("backupInfo").textContent = last
       ? "Dernière sauvegarde sur la seedbox : " + fmt(last) + ". Elle se fait automatiquement après chaque modification."
-      : "Ta bibliothèque sera sauvegardée automatiquement sur la seedbox après chaque modification.";
+      : hasLogin() ? "Ta bibliothèque sera sauvegardée automatiquement sur la seedbox après chaque modification."
+      : "Renseigne ta seedbox pour que la bibliothèque y soit sauvegardée automatiquement.";
   }
 
   let sending = false;
   async function backup(reason) {
     const entries = app.entries;
+    if (!hasLogin()) { if (reason !== "auto") app.notify("Renseigne d’abord ta seedbox (☁︎ Sauvegardes)."); return; }
     if (reason === "auto") {
-      if (!entries.length || !navigator.onLine || sending) return;
+      if (!entries.length || !navigator.onLine || sending || !hasLogin()) return;
       const before = Number(get(COUNT_KEY)) || 0;
       if (before >= 10 && entries.length < before / 2) { console.warn("Sauvegarde automatique suspendue : la bibliothèque a fortement diminué."); return; }
       if (get(SIG_KEY) === signature(entries) && Date.now() - new Date(get(LAST_KEY) || 0).getTime() < 864e5) return;
@@ -61,6 +65,7 @@
 
   async function listBackups() {
     const box = $("backupList");
+    if (!hasLogin()) { box.innerHTML = '<p class="muted">Renseigne d’abord ta seedbox ci-dessus.</p>'; return; }
     box.innerHTML = '<p class="muted">Chargement…</p>';
     try {
       const { backups } = await backupFetch("/api/backup");
@@ -122,13 +127,28 @@
     finally { btn.disabled = false; }
   }
 
-  $("backupOpen").onclick = () => { renderInfo(); $("bsLogin").value = get(BS_LOGIN_KEY); $("bsResult").textContent = ""; app.openModal($("backupDialog")); listBackups(); };
+  async function saveLogin() {
+    const user = $("sbUser").value.trim(), password = $("sbPassword").value, out = $("sbResult"), btn = $("sbSave");
+    if (!user || !password) { out.textContent = "Indique l’identifiant et le mot de passe."; return; }
+    put(SB_USER_KEY, user); put(SB_PASS_KEY, password);
+    btn.disabled = true; out.textContent = "Connexion à la seedbox…";
+    try {
+      const { backups } = await backupFetch("/api/backup");
+      out.textContent = "Connexion réussie ✓ " + (backups.length ? app.plural(backups.length, "sauvegarde trouvée", "sauvegardes trouvées") + "." : "Aucune sauvegarde pour l’instant.");
+      if (app.entries.length) { await backup("manuelle"); }
+      listBackups();
+    } catch (error) { out.textContent = error.message; }
+    finally { btn.disabled = false; }
+  }
+
+  $("backupOpen").onclick = () => { renderInfo(); $("sbUser").value = get(SB_USER_KEY); $("sbPassword").value = get(SB_PASS_KEY); $("sbResult").textContent = ""; $("bsLogin").value = get(BS_LOGIN_KEY); $("bsResult").textContent = ""; app.openModal($("backupDialog")); listBackups(); };
   $("backupNow").onclick = async () => { await backup("manuelle"); listBackups(); };
   $("bsImport").onclick = importBetaSeries;
+  $("sbSave").onclick = saveLogin;
 
   /* ---------- Démarrage ---------- */
   async function start() {
-    if (!navigator.onLine) return;
+    if (!navigator.onLine || !hasLogin()) return;
     if (!app.entries.length) {
       // Appareil neuf ou navigateur vidé : on propose de récupérer la dernière sauvegarde au lieu d'écraser l'historique.
       try {
