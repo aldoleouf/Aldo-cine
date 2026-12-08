@@ -1,5 +1,5 @@
-/* Aldo Ciné — sauvegarde automatique sur le serveur (Upstash Redis via /api/backup) et import BetaSeries.
-   - après chaque modification, la bibliothèque est envoyée au serveur (20 secondes plus tard, une seule fois) ;
+/* Aldo Ciné — sauvegarde automatique sur la seedbox (SFTP via /api/backup) et import BetaSeries.
+   - après chaque modification, la bibliothèque est envoyée à la seedbox (20 secondes plus tard, une seule fois) ;
    - au démarrage, si la bibliothèque de cet appareil est vide, on propose de restaurer la dernière sauvegarde ;
    - garde-fou : une sauvegarde automatique n'est jamais envoyée si la bibliothèque est vide ou a fondu de plus de moitié. */
 "use strict";
@@ -23,15 +23,15 @@
       return backupFetch(url, options, false);
     }
     const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.ok) throw new Error(result.error || "Le serveur de sauvegarde ne répond pas.");
+    if (!response.ok || !result.ok) throw new Error(result.error || "La seedbox ne répond pas.");
     return result;
   }
 
   function renderInfo() {
     const last = get(LAST_KEY);
     $("backupInfo").textContent = last
-      ? "Dernière sauvegarde sur le serveur : " + fmt(last) + ". Elle se fait automatiquement après chaque modification."
-      : "Ta bibliothèque sera sauvegardée automatiquement sur le serveur après chaque modification.";
+      ? "Dernière sauvegarde sur la seedbox : " + fmt(last) + ". Elle se fait automatiquement après chaque modification."
+      : "Ta bibliothèque sera sauvegardée automatiquement sur la seedbox après chaque modification.";
   }
 
   let sending = false;
@@ -49,7 +49,7 @@
       const result = await backupFetch("/api/backup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data, reason }) }, reason !== "auto");
       put(LAST_KEY, result.savedAt); put(COUNT_KEY, String(entries.length)); put(SIG_KEY, signature(entries));
       renderInfo();
-      if (reason !== "auto") app.notify("Sauvegardé sur le serveur ✓ (" + app.plural(result.total, "titre", "titres") + ")");
+      if (reason !== "auto") app.notify("Sauvegardé sur la seedbox ✓ (" + app.plural(result.total, "titre", "titres") + ")");
     } catch (error) {
       if (reason !== "auto") app.notify(error.message); else console.warn("Sauvegarde automatique impossible", error);
     } finally { sending = false; }
@@ -64,16 +64,16 @@
     box.innerHTML = '<p class="muted">Chargement…</p>';
     try {
       const { backups } = await backupFetch("/api/backup");
-      box.innerHTML = backups.length ? backups.map(b => '<button type="button" class="backup-item" data-restore="' + b.index + '"><span><b>' + app.esc(fmt(b.savedAt)) + "</b><small>"
+      box.innerHTML = backups.length ? backups.map(b => '<button type="button" class="backup-item" data-restore="' + app.esc(b.id) + '"><span><b>' + app.esc(fmt(b.savedAt)) + "</b><small>"
         + b.movies + " films vus · " + b.series + " séries vues · " + b.todo + " à voir · " + (b.reason === "auto" ? "automatique" : "manuelle") + '</small></span><span aria-hidden="true">↺</span></button>').join("")
-        : '<p class="muted">Aucune sauvegarde sur le serveur pour l’instant.</p>';
-      box.querySelectorAll("[data-restore]").forEach(b => b.onclick = () => restore(Number(b.dataset.restore)));
+        : '<p class="muted">Aucune sauvegarde sur la seedbox pour l’instant.</p>';
+      box.querySelectorAll("[data-restore]").forEach(b => b.onclick = () => restore(b.dataset.restore));
     } catch (error) { box.innerHTML = '<p class="muted">' + app.esc(error.message) + "</p>"; }
   }
 
-  async function restore(index) {
+  async function restore(id) {
     try {
-      const { data, savedAt } = await backupFetch("/api/backup?index=" + index);
+      const { data, savedAt } = await backupFetch("/api/backup?id=" + encodeURIComponent(id));
       const ok = await app.ask({
         title: "Restaurer la sauvegarde du " + fmt(savedAt) + " ?",
         message: app.plural(data.entries.length, "titre sera restauré", "titres seront restaurés") + ". La bibliothèque actuelle de cet appareil (" + app.plural(app.entries.length, "titre", "titres") + ") sera remplacée.",
@@ -135,7 +135,7 @@
         const { backups } = await backupFetch("/api/backup", {}, false);
         if (backups.length && await app.ask({
           title: "Récupérer ta bibliothèque ?",
-          message: "Une sauvegarde du " + fmt(backups[0].savedAt) + " existe sur le serveur : " + backups[0].movies + " films vus, " + backups[0].series + " séries vues, " + backups[0].todo + " à voir.",
+          message: "Une sauvegarde du " + fmt(backups[0].savedAt) + " existe sur la seedbox : " + backups[0].movies + " films vus, " + backups[0].series + " séries vues, " + backups[0].todo + " à voir.",
           ok: "Restaurer", cancel: "Plus tard"
         })) {
           const { data, savedAt } = await backupFetch("/api/backup?index=0", {}, false);
@@ -143,7 +143,7 @@
           app.replaceEntries(data.entries);
           app.notify("Bibliothèque restaurée : " + app.plural(data.entries.length, "titre", "titres"));
         }
-      } catch { /* serveur pas encore configuré */ }
+      } catch { /* seedbox pas encore configurée */ }
       return;
     }
     backup("auto");
