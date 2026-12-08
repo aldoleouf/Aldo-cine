@@ -102,7 +102,7 @@
     <div class="panel"><h2>Répartition</h2><div id="statsDetails"></div></div>
   </section>
 
-  <footer class="muted">Aldo Ciné · données enregistrées dans ce navigateur et sauvegardées automatiquement sur le serveur (☁︎ Sauvegardes)</footer>
+  <footer class="muted">Aldo Ciné · données enregistrées dans ce navigateur et sauvegardées automatiquement sur la seedbox (☁︎ Sauvegardes)</footer>
 </main>
 
 <nav class="bottom-nav" id="nav" aria-label="Navigation principale">
@@ -181,15 +181,21 @@
   <div class="modal-card detail-card" id="detailContent"></div>
 </div>
 
-<!-- Sauvegardes sur le serveur et import BetaSeries -->
+<!-- Sauvegardes sur la seedbox et import BetaSeries -->
 <div id="backupDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
   <div class="modal-card">
     <button class="secondary modal-close" type="button" data-close aria-label="Fermer">×</button>
     <h2 id="backupTitle">Sauvegardes</h2>
-    <p class="muted" id="backupInfo">Ta bibliothèque est sauvegardée automatiquement sur le serveur après chaque modification.</p>
-    <button id="backupNow" type="button">☁︎ Sauvegarder maintenant</button>
+    <p class="muted" id="backupInfo">Ta bibliothèque est sauvegardée automatiquement sur la seedbox après chaque modification.</p>
+    <h3 class="backup-h">Seedbox</h3>
+    <p class="muted">Les mêmes identifiants que dans 1 seconde. Ils restent dans ce navigateur (à saisir une fois par appareil).</p>
+    <div class="field"><label for="sbUser">Identifiant</label><input id="sbUser" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+    <div class="field"><label for="sbPassword">Mot de passe</label><input id="sbPassword" type="password" autocomplete="current-password"></div>
+    <button id="sbSave" type="button" class="secondary">Enregistrer et tester</button>
+    <p class="muted" id="sbResult" role="status"></p>
+    <button id="backupNow" type="button">☁︎ Sauvegarder sur la seedbox</button>
     <h3 class="backup-h">Restaurer une sauvegarde</h3>
-    <p class="muted">Les 20 dernières versions sont conservées. La restauration remplace la bibliothèque de cet appareil.</p>
+    <p class="muted">Toutes les versions sont gardées sur la seedbox (les 50 dernières sont proposées ici). La restauration remplace la bibliothèque de cet appareil.</p>
     <div id="backupList" class="backup-list"></div>
     <h3 class="backup-h">Importer depuis BetaSeries</h3>
     <p class="muted">Récupère les films et séries marqués comme vus sur ton profil BetaSeries (il doit être public). Les titres déjà présents ne sont pas dupliqués.</p>
