@@ -373,7 +373,7 @@ function renderDetail() {
     '<button class="secondary modal-close" type="button" data-close aria-label="Fermer">×</button>'
     + '<div class="detail-hero" style="--detail-bg:' + (bg ? 'url(&quot;' + esc(bg) + '&quot;)' : "#26262c") + '">'
     + '<div class="detail-poster-wrap" data-tilt data-gyro>' + (bg ? '<img class="detail-poster" src="' + esc(bg) + '" alt="">' : '<div class="detail-poster poster-fallback">' + esc(e.title) + "</div>") + "</div>"
-    + '<div class="detail-head"><h2 id="detailTitle">' + esc(e.title) + '</h2><div class="muted">' + typeLabel(e) + (e.year ? " · " + esc(e.year) : "") + "</div>"
+    + '<div class="detail-head"><h2 id="detailTitle">' + esc(e.title) + '</h2>' + (e.originalTitle && normalize(e.originalTitle) !== normalize(e.title) ? '<div class="muted"><i>' + esc(e.originalTitle) + "</i></div>" : "") + '<div class="muted">' + typeLabel(e) + (e.year ? " · " + esc(e.year) : "") + "</div>"
     + '<div><span class="pill ' + esc(e.status) + '">' + STATUS_LABELS[e.status] + "</span>" + (e.cinema && seen ? '<span class="pill">🎬 Vu au cinéma</span>' : "") + "</div>"
     + (genres ? "<div>" + genres + "</div>" : "") + "</div></div>"
     + '<div class="detail-body">'
@@ -548,7 +548,7 @@ function drawLibrary() {
   const v = id => $(id).value;
   const type = v("filterType") || "all", status = v("filterStatus") || "all", genre = v("filterGenre") || "all", yr = v("filterYear") || "all";
   const cinema = v("filterCinema"), company = v("filterCompany"), q = normalize(v("filterSearch"));
-  const base = e => (yr === "all" || yearOf(e) === yr) && (cinema === "all" || (cinema === "yes" ? !!e.cinema : !e.cinema)) && (company === "all" || e.company === company) && (!q || normalize(e.title).includes(q));
+  const base = e => (yr === "all" || yearOf(e) === yr) && (cinema === "all" || (cinema === "yes" ? !!e.cinema : !e.cinema)) && (company === "all" || e.company === company) && (!q || normalize(e.title).includes(q) || normalize(e.originalTitle || "").includes(q));
   const matchType = e => type === "all" || e.type === type;
   const matchStatus = e => status === "all" || e.status === status;
   const matchGenre = e => genre === "all" || (e.genres || []).includes(genre);
@@ -914,6 +914,7 @@ $("editSave").onclick = () => {
   if (year && !/^\d{4}$/.test(year)) { notify("L’année doit comporter 4 chiffres"); return; }
   if (status !== "todo" && !$("editWatchedAt").value) { notify("Choisis la date du visionnage"); return; }
   const tmdbChanged = editTmdbId && editTmdbId !== e.tmdbId;
+  if (title !== e.title) e.titleLocked = true; // titre choisi à la main : on ne le remplace plus par la VF
   Object.assign(e, {
     title, year, overview: $("editOverview").value.trim(), status,
     genres: normalizeGenres($("editGenres").value.split(",")),
@@ -923,7 +924,7 @@ $("editSave").onclick = () => {
   if (status === "todo") e.cinema = false;
   if (editPoster) e.poster = editPoster;
   if (editTmdbId) e.tmdbId = editTmdbId;
-  if (tmdbChanged) delete e.detailsAt; // nouvelles infos TMDB à récupérer
+  if (tmdbChanged) { delete e.detailsAt; delete e.titleVfAt; } // nouvelles infos TMDB à récupérer
   closeModal($("editDialog"));
   save();
   if (detailId) renderDetail();
@@ -938,7 +939,8 @@ const enrichSoon = () => { clearTimeout(enrichTimer); enrichTimer = setTimeout(e
 async function enrichLibrary() {
   if (enriching || !navigator.onLine) return;
   enriching = true;
-  const queue = entries.filter(e => !e.detailsAt && e.title).slice(0, 30);
+  const needsDetails = e => e.title && (!e.detailsAt || !e.titleVfAt);
+  const queue = entries.filter(needsDetails).slice(0, 30);
   let changed = 0;
   for (const e of queue) {
     const params = new URLSearchParams({ type: e.type === "tv" ? "tv" : "movie" });
@@ -959,8 +961,12 @@ async function enrichLibrary() {
         if (!target.overview && d.overview) target.overview = d.overview;
         if (!target.poster && d.poster) target.poster = d.poster;
         if (!target.tmdbId && d.resolvedId) target.tmdbId = d.resolvedId;
+        // Titre en VF (TMDB, fr-FR) sauf si le titre a été modifié à la main
+        if (d.title && !target.titleLocked) target.title = d.title;
+        if (d.originalTitle) target.originalTitle = d.originalTitle;
       }
-      target.detailsAt = today();
+      target.detailsAt = target.detailsAt || today();
+      target.titleVfAt = today();
       changed++;
       if (changed % 5 === 0) persist();
     } catch { break; }
@@ -968,7 +974,7 @@ async function enrichLibrary() {
   }
   enriching = false;
   if (changed) { persist(); render(); if (detailId) renderDetail(); }
-  if (changed === queue.length && entries.some(e => !e.detailsAt && e.title)) enrichSoon(); // grosse importation : lot suivant
+  if (changed === queue.length && entries.some(needsDetails)) enrichSoon(); // grosse importation : lot suivant
 }
 
 /* ---------- Import / export ---------- */
@@ -984,7 +990,8 @@ function mergeItems(data) {
     if (existing) {
       let changed = false;
       const set = (field, value) => { if (JSON.stringify(existing[field]) !== JSON.stringify(value)) { existing[field] = value; changed = true; } };
-      for (const field of ["title", "year", "poster", "overview", "releaseDate", "tmdbId", "betaseriesId"]) if (item[field] !== undefined && item[field] !== null && String(item[field]).trim() !== "") set(field, item[field]);
+      if (!existing.titleVfAt && !existing.titleLocked && String(item.title || "").trim()) set("title", item.title);
+      for (const field of ["year", "poster", "overview", "releaseDate", "tmdbId", "betaseriesId"]) if (item[field] !== undefined && item[field] !== null && String(item[field]).trim() !== "") set(field, item[field]);
       for (const field of ["runtime", "episodeRuntime", "episodes", "seasons"]) if (Number(item[field]) > 0) set(field, Number(item[field]));
       if (Array.isArray(item.genres) && item.genres.length) set("genres", normalizeGenres(item.genres));
       if (validStatuses.includes(item.status)) set("status", item.status);

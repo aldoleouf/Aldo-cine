@@ -57,6 +57,8 @@ export default async function handler(req, res) {
       episodes: type === "tv" ? Number(data.number_of_episodes) || 0 : 0,
       seasons: type === "tv" ? Number(data.number_of_seasons) || 0 : 0,
       overview: String(data.overview || ""),
+      title: String((type === "movie" ? data.title : data.name) || ""),
+      originalTitle: String((type === "movie" ? data.original_title : data.original_name) || ""),
       poster: String(data.poster_path || "")
     });
   } catch {
