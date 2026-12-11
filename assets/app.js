@@ -380,6 +380,7 @@ function renderDetail() {
     + releaseInfo(e)
     + (e.overview ? '<p class="overview">' + esc(e.overview) + "</p>" : '<p class="muted">Pas encore de synopsis. Tu peux en ajouter un avec « Modifier ».</p>')
     + (facts.length ? '<div class="detail-facts">' + facts.map(([k, v]) => '<div class="fact"><small>' + k + "</small><span>" + esc(v) + "</span></div>").join("") + "</div>" : "")
+    + '<section class="providers" id="detailProviders" aria-live="polite">' + providersHtml(e) + "</section>"
     + '<div class="field"><label for="detailStatus">Catégorie</label><select id="detailStatus">' + STATUS_ORDER.map(s => '<option value="' + s + '"' + (s === e.status ? " selected" : "") + ">" + STATUS_LABELS[s] + "</option>").join("") + "</select></div>"
     + (seen ? '<label class="check"><input type="checkbox" id="detailCinema"' + (e.cinema ? " checked" : "") + "> Vu au cinéma</label>" : "")
     + '<div class="detail-links">'
@@ -399,6 +400,8 @@ function renderDetail() {
   if ($("detailWatched")) $("detailWatched").onclick = () => openViewing(e, "watched", e.id);
   $("detailEdit").onclick = () => openEdit(e);
   $("detailBetaSeries").onclick = () => { copyTitle(e.title); openBetaSeries(e); };
+  bindProviders(e);
+  loadProviders(e);
   $("detailDelete").onclick = async () => {
     const yes = await ask({ title: "Supprimer ce titre ?", message: "« " + e.title + " » sera retiré de ta bibliothèque. Cette action est définitive (sauf si tu as un export).", ok: "Supprimer", danger: true });
     if (!yes) return;
@@ -407,6 +410,55 @@ function renderDetail() {
     save();
     notify("Titre supprimé");
   };
+}
+/* ---------- Où regarder en France (TMDB / JustWatch) ---------- */
+const ALDO_TORRENT_URL = "https://aldo-torrent.vercel.app/";
+const providerCache = new Map(); // id de l'œuvre → { state: "loading" | "ok" | "error", data }
+const PROVIDER_TTL = 6 * 3600 * 1000;
+function providersHtml(e) {
+  const c = providerCache.get(e.id);
+  const head = '<h3 class="providers-h">📍 Où regarder en France</h3>';
+  if (!c || c.state === "loading") return head + '<p class="muted">Recherche des plateformes…</p>';
+  if (c.state === "error") return head + '<p class="muted">Impossible de vérifier les plateformes pour le moment.</p>' + torrentButton(false);
+  const d = c.data;
+  const groups = (d.groups || []).map(g => '<div class="provider-group"><small>' + esc(g.label) + '</small><div class="provider-list">'
+    + g.providers.map(p => '<span class="provider" title="' + esc(p.name) + '">' + (p.logo ? '<img src="' + esc(p.logo) + '" alt="" loading="lazy">' : "") + "<span>" + esc(p.name) + "</span></span>").join("")
+    + "</div></div>").join("");
+  const status = d.available ? ""
+    : '<p class="providers-none">' + (groups ? "Sur aucune plateforme en abonnement en France pour l’instant." : "Pas disponible en France pour l’instant.") + "</p>";
+  const more = d.link ? '<a class="providers-more" href="' + esc(d.link) + '" target="_blank" rel="noopener noreferrer">Voir le détail des offres ↗</a>' : "";
+  return head + status + groups + (d.available ? "" : torrentButton(true)) + more;
+}
+function torrentButton(primary) {
+  return '<button type="button" class="torrent-btn' + (primary ? " primary" : "") + '" data-aldo-torrent>⬇︎ Télécharger avec Aldo Torrent</button>';
+}
+function bindProviders(e) {
+  const box = $("detailProviders");
+  if (!box) return;
+  box.onclick = ev => {
+    if (!ev.target.closest("[data-aldo-torrent]")) return;
+    copyTitle(e.title);
+    window.open(ALDO_TORRENT_URL, "_blank", "noopener");
+  };
+}
+async function loadProviders(e) {
+  const cached = providerCache.get(e.id);
+  if (cached && (cached.state === "loading" || (cached.state === "ok" && Date.now() - cached.at < PROVIDER_TTL))) return;
+  providerCache.set(e.id, { state: "loading" });
+  const params = new URLSearchParams({ type: e.type === "tv" ? "tv" : "movie" });
+  if (/^\d+$/.test(String(e.tmdbId || ""))) params.set("id", e.tmdbId);
+  else { params.set("title", e.title); if (/^\d{4}$/.test(String(e.year || ""))) params.set("year", e.year); }
+  try {
+    const r = await fetch("/api/providers?" + params);
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error);
+    providerCache.set(e.id, { state: "ok", data, at: Date.now() });
+    const target = findEntry(e.id);
+    if (target && !target.tmdbId && data.resolvedId) { target.tmdbId = data.resolvedId; persist(); }
+  } catch {
+    providerCache.set(e.id, { state: "error" });
+  }
+  if (detailId === e.id && $("detailProviders")) $("detailProviders").innerHTML = providersHtml(e);
 }
 /* Changement de catégorie explicite (remplace l'ancien bouton ambigu « Découverte / Revisionnage »). */
 function changeStatus(e, status) {

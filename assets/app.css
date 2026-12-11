@@ -180,6 +180,16 @@ button.counter[data-filter]:after{content:"↗";position:absolute;right:12px;top
 .fact{background:#222228;border:1px solid #2f2f36;border-radius:14px;padding:10px 12px}
 .fact small{display:block;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .fact span{font-weight:700}
+.providers{margin:4px 0 16px;padding:12px 14px;border-radius:14px;background:#17171b;border:1px solid #2a2a30}
+.providers-h{margin:0 0 8px;font-size:14px}
+.provider-group{margin-top:8px}.provider-group small{display:block;color:var(--muted,#9a9aa3);font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.provider-list{display:flex;flex-wrap:wrap;gap:6px}
+.provider{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:#242428;border:1px solid #3b3b42;font-size:12px;font-weight:600}
+.provider img{width:24px;height:24px;border-radius:6px;object-fit:cover}
+.providers-none{margin:0 0 6px;color:#f2dfac;font-size:13px}
+.torrent-btn{margin-top:10px;font-size:13px;padding:9px 14px;border-radius:999px;background:#242428;border:1px solid #3b3b42;color:var(--text);font-weight:700}
+.torrent-btn.primary{background:var(--accent);color:#111;border-color:transparent}
+.providers-more{display:inline-block;margin-top:10px;margin-left:4px;font-size:12px;color:var(--muted,#9a9aa3)}
 .detail-links{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .detail-links a,.detail-links button{font-size:13px;padding:9px 14px;text-decoration:none;border-radius:999px;background:#242428;border:1px solid #3b3b42;color:var(--text);font-weight:700}
 .detail-body .danger-zone{margin-top:18px;padding-top:14px;border-top:1px solid #2a2a30}

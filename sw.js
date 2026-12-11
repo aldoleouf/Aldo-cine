@@ -3,7 +3,7 @@
    - fichiers du site : réseau d'abord, cache en secours ;
    - affiches TMDB : cache d'abord (limité à 400 images) ;
    - /api : jamais mis en cache. */
-const VERSION = "aldo-cine-v9";
+const VERSION = "aldo-cine-v10";
 const SHELL = ["/", "/assets/app.css", "/assets/app.js", "/assets/wrapped.js", "/assets/effects.js", "/assets/pixelfx.js", "/assets/pixel-effects.js", "/assets/wrapped-link.js", "/assets/backup.js", "/manifest.json", "/icons/icon.svg", "/icons/icon-192.png"];
 const IMAGES = "aldo-cine-images";
 
