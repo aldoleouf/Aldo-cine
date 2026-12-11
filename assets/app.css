@@ -401,7 +401,6 @@ button.counter[data-filter]:after{content:"↗";position:absolute;right:12px;top
 
 /* ---------- Effets pixel art (pixelfx) ---------- */
 .pfx{display:block;image-rendering:pixelated;pointer-events:none}
-.pfx-curtain{position:fixed;inset:0;z-index:2000;width:100vw;height:100vh;height:100dvh;object-fit:cover;pointer-events:auto;cursor:pointer}
 .pfx-rays{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;mix-blend-mode:screen;opacity:.75;z-index:0;border-radius:inherit}
 .ac-hero-shade{z-index:0}
 .pfx-crt{position:fixed;z-index:3000}
@@ -434,3 +433,10 @@ body.selecting .page .item .pill{margin:0;font-size:11px}
 body.selecting .page .item::after{content:"";position:absolute;top:50%;left:12px;margin-top:-11px;width:22px;height:22px;border-radius:50%;border:2px solid #8a8a94;background:transparent}
 body.selecting .page .item.picked{border-color:var(--accent);background:#2a2a31;box-shadow:none}
 body.selecting .page .item.picked::after{border-color:var(--accent);background:var(--accent);content:"✓";color:#111;font-weight:900;font-size:13px;display:grid;place-items:center}
+
+/* Écrans tactiles : zones à toucher d'au moins 44 px (audit UI/UX) */
+@media (pointer:coarse){
+  button,.detail-links a,select,input:not([type=checkbox]):not([type=radio]){min-height:44px}
+  .modal-close{min-width:44px;min-height:44px}
+  .providers-more{display:inline-flex;align-items:center;min-height:44px}
+}

@@ -1,5 +1,4 @@
 /* Aldo Ciné — effets pixel art (pixelfx, voir assets/pixelfx.js) :
-   - rideau à lamelles qui s'ouvre au lancement de l'application ;
    - rayons de lumière sur l'affiche à la une, teintés par sa couleur d'ambiance ;
    - extinction façon vieille télé quand on ferme la fiche d'une série.
    Rien ne s'anime si l'appareil demande de réduire les animations. */
@@ -39,43 +38,6 @@
       start() { if (!raf && !reduced()) raf = requestAnimationFrame(tick); },
       stop() { if (raf) cancelAnimationFrame(raf); raf = 0; last = 0; },
     };
-  }
-
-  /* ---------- Rideau à lamelles au lancement ---------- */
-  // une fois par session : à l'ouverture de l'application, pas à chaque changement de page
-  function curtain() {
-    try { if (sessionStorage.getItem("aldo-curtain")) return; sessionStorage.setItem("aldo-curtain", "1"); } catch { /* stockage bloqué */ }
-    if (reduced()) return;
-    const canvas = document.createElement("canvas");
-    canvas.width = W; canvas.height = H;
-    canvas.className = "pfx pfx-curtain";
-    canvas.setAttribute("aria-hidden", "true");
-    document.body.appendChild(canvas);
-    const ctx = canvas.getContext("2d"), frame = PX.createFrame(W, H), img = ctx.createImageData(W, H);
-    // velours rouge, lumière dorée qui passe entre les lamelles
-    const fx = PX.createFx(PX.blinds, { color: "#050506", palette: ["#12040a", "#2a0812", "#4a0f1c", "#7a1a2a", "#b0303c", "#f0a060", "#ffe0a0", "#ffffff"] });
-    fx.update(0.95); // les lamelles sont déjà fermées : l'appli est cachée dès la première image
-    const HOLD = 0.35;
-    let held = 0, last = 0, done = false;
-    function end() {
-      if (done) return;
-      done = true;
-      canvas.remove();
-    }
-    canvas.addEventListener("pointerdown", end);
-    function tick(now) {
-      if (done) return;
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
-      last = now;
-      if (held < HOLD) held += dt; else fx.update(dt);
-      PX.clearFrame(frame);
-      fx.draw(frame);
-      PX.composite(frame, img.data, null);
-      ctx.putImageData(img, 0, 0);
-      if (fx.done()) end(); else requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-    setTimeout(end, 4000); // filet de sécurité si l'onglet est en arrière-plan
   }
 
   /* ---------- Rayons de lumière sur l'affiche à la une ---------- */
@@ -178,6 +140,5 @@
   }
   if (window.AldoCine) window.AldoCine.pixel = { crtOff };
 
-  curtain();
   attachRays();
 })();
