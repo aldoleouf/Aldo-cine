@@ -17,15 +17,40 @@
 <title>Aldo Ciné</title>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2"/><path d="m17 2-5 5-5-5"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-4-7 4V5a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-select" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 11v2M13 17v2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-8M22 20H2"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></symbol>
+</svg>
 <main class="app">
   <header class="top">
     <div class="brand"><div class="logo" aria-hidden="true">▶</div><div><h1>Aldo Ciné</h1><p>Ma bibliothèque de films et séries</p></div></div>
     <div class="row">
-      <button id="searchOpen" type="button">＋ Ajouter</button>
-      <button class="secondary" id="exportBtn" type="button">Exporter</button>
-      <button class="secondary" id="importBtn" type="button">Importer</button>
-      <button class="secondary" id="backupOpen" type="button">☁︎ Sauvegardes</button>
-      <input id="importFile" type="file" accept="application/json,.json" class="hidden">
+      <button id="searchOpen" type="button"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter</button>
+      <button class="secondary" id="backupOpen" type="button"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg>Sauvegardes</button>
     </div>
   </header>
 
@@ -39,11 +64,10 @@
       </div>
       <div class="stats" id="counters"></div>
     </div>
-    <div class="stats"><button class="counter shortcut" type="button" data-goto="todo"><small>🍿 Ma liste à voir</small><strong>À découvrir →</strong></button></div>
     <div class="panel">
       <div class="row"><h2>Derniers visionnages</h2><button class="secondary" type="button" data-goto="library">Toute la bibliothèque</button></div>
-      <div class="section"><div class="sectionhead"><span class="dot"></span><h3>🎬 Films</h3></div><div id="recentMovies"></div></div>
-      <div class="section"><div class="sectionhead"><span class="dot"></span><h3>📺 Séries</h3></div><div id="recentSeries"></div></div>
+      <div class="section"><div class="sectionhead"><span class="dot"></span><h3><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg>Films</h3></div><div id="recentMovies"></div></div>
+      <div class="section"><div class="sectionhead"><span class="dot"></span><h3><svg class="ic" aria-hidden="true"><use href="#i-tv"/></svg>Séries</h3></div><div id="recentSeries"></div></div>
     </div>
   </section>
 
@@ -51,23 +75,28 @@
   <section id="library" class="page hidden">
     <div class="panel">
       <div class="row"><h2>Bibliothèque</h2><strong id="resultCount">0 résultat</strong></div>
-      <div class="filters">
+      <div class="filters main-filters">
+        <div class="field search-field"><label for="filterSearch">Rechercher un titre</label><input id="filterSearch" type="search" placeholder="Titre…" autocomplete="off"></div>
         <div class="field"><label for="filterType">Type</label><select id="filterType"></select></div>
-        <div class="field"><label for="filterStatus">Catégorie</label><select id="filterStatus"></select></div>
-        <div class="field"><label for="filterGenre">Genre</label><select id="filterGenre"></select></div>
-        <div class="field"><label for="filterYear">Année du visionnage</label><select id="filterYear"></select></div>
-        <div class="field"><label for="filterCinema">Cinéma</label><select id="filterCinema"><option value="all">Tous</option><option value="yes">Vu au cinéma</option><option value="no">Pas au cinéma</option></select></div>
-        <div class="field"><label for="filterCompany">Avec qui ?</label><select id="filterCompany"><option value="all">Solo et à deux</option><option value="solo">Solo</option><option value="duo">À deux</option></select></div>
         <div class="field"><label for="filterSort">Trier par</label><select id="filterSort">
-          <option value="recent">Visionnage le plus récent</option>
-          <option value="oldest">Visionnage le plus ancien</option>
-          <option value="added">Ajout le plus récent</option>
-          <option value="title">Titre (A → Z)</option>
-          <option value="release">Année de sortie (récente)</option>
+          <option value="recent">Derniers vus</option>
+          <option value="oldest">Premiers vus</option>
+          <option value="added">Derniers ajouts</option>
+          <option value="title">Titre A → Z</option>
+          <option value="release">Sortie récente</option>
         </select></div>
-        <div class="field"><label for="filterSearch">Rechercher un titre</label><input id="filterSearch" type="search" placeholder="Titre…" autocomplete="off"></div>
       </div>
-      <div class="row"><span class="muted" id="filterSummary"></span><div class="row"><button class="secondary" type="button" data-select-mode>☑︎ Sélectionner</button><button class="secondary" id="resetFilters" type="button">Réinitialiser</button></div></div>
+      <details class="more-filters" id="moreFilters">
+        <summary><svg class="ic" aria-hidden="true"><use href="#i-filter"/></svg>Plus de filtres<span class="filter-badge hidden" id="filterBadge"></span></summary>
+        <div class="filters">
+          <div class="field"><label for="filterStatus">Catégorie</label><select id="filterStatus"></select></div>
+          <div class="field"><label for="filterGenre">Genre</label><select id="filterGenre"></select></div>
+          <div class="field"><label for="filterYear">Année du visionnage</label><select id="filterYear"></select></div>
+          <div class="field"><label for="filterCinema">Cinéma</label><select id="filterCinema"><option value="all">Tous</option><option value="yes">Vu au cinéma</option><option value="no">Pas au cinéma</option></select></div>
+          <div class="field"><label for="filterCompany">Avec qui ?</label><select id="filterCompany"><option value="all">Solo et à deux</option><option value="solo">Solo</option><option value="duo">À deux</option></select></div>
+        </div>
+      </details>
+      <div class="row"><span class="muted" id="filterSummary"></span><div class="row"><button class="secondary" type="button" data-select-mode><svg class="ic" aria-hidden="true"><use href="#i-select"/></svg>Sélectionner</button><button class="secondary" id="resetFilters" type="button">Réinitialiser</button></div></div>
     </div>
     <div id="libraryList"></div>
   </section>
@@ -75,7 +104,7 @@
   <!-- À voir -->
   <section id="todo" class="page hidden">
     <div class="panel">
-      <div class="row"><h2>Ma liste à voir</h2><div class="row"><button class="secondary" type="button" data-select-mode>☑︎ Sélectionner</button><button id="addTodo" type="button">＋ Ajouter un titre</button></div></div>
+      <div class="row"><h2>Ma liste à voir</h2><div class="row"><button class="secondary" type="button" data-select-mode><svg class="ic" aria-hidden="true"><use href="#i-select"/></svg>Sélectionner</button><button id="addTodo" type="button"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter un titre</button></div></div>
       <p class="muted">Les films et séries que tu veux découvrir.</p>
       <div id="todoList"></div>
     </div>
@@ -97,12 +126,12 @@
       <div class="row"><h2>Statistiques</h2><div class="yearrow"><label for="statsYear">Année</label><select id="statsYear"></select></div></div>
       <div class="stats" id="statsCards"></div>
     </div>
-    <div class="panel"><div class="row"><div><h2>Aldo Ciné Wrapped</h2><p class="muted">Revisite ton année de films et de séries, façon Spotify Wrapped.</p></div><div class="yearrow"><button id="openAldoWrapped" type="button">✨ Voir mon Wrapped</button><button id="sendAldoWrapped" type="button" class="secondary">🎬 Ouvrir Aldo Wrapped</button></div></div></div>
+    <div class="panel"><div class="row"><div><h2>Aldo Ciné Wrapped</h2><p class="muted">Revisite ton année de films et de séries, façon Spotify Wrapped.</p></div><div class="yearrow"><button id="openAldoWrapped" type="button"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg>Voir mon Wrapped</button><button id="sendAldoWrapped" type="button" class="secondary"><svg class="ic" aria-hidden="true"><use href="#i-external"/></svg>Ouvrir Aldo Wrapped</button></div></div></div>
     <div id="statsCharts"></div>
     <div class="panel"><h2>Répartition</h2><div id="statsDetails"></div></div>
   </section>
 
-  <footer class="muted">Aldo Ciné · données enregistrées dans ce navigateur et sauvegardées automatiquement sur la seedbox (☁︎ Sauvegardes)</footer>
+  <footer class="muted">Aldo Ciné · données enregistrées dans ce navigateur et sauvegardées automatiquement sur la seedbox (Sauvegardes)</footer>
 </main>
 
 <nav class="bottom-nav" id="nav" aria-label="Navigation principale">
@@ -163,12 +192,12 @@
     <div class="field"><label for="editStatus">Catégorie</label><select id="editStatus"></select></div>
     <div class="field"><label for="editWatchedAt">Date du visionnage</label><input id="editWatchedAt" type="date"></div>
     <div class="field"><label for="editCompany">Avec qui ?</label><select id="editCompany"><option value="solo">En solo</option><option value="duo">À deux</option></select></div>
-    <div class="row"><img id="editPosterPreview" class="edit-poster-preview" alt="Affiche actuelle"><button id="editPosterSearch" type="button" class="secondary">🔄 Rechercher l’affiche sur TMDB</button></div>
+    <div class="row"><img id="editPosterPreview" class="edit-poster-preview" alt="Affiche actuelle"><button id="editPosterSearch" type="button" class="secondary"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Rechercher l’affiche sur TMDB</button></div>
     <p id="editPosterMessage" class="muted"></p>
     <div id="editPosterResults" class="edit-poster-results"></div>
     <div id="editPosterFallback" class="hidden">
       <p class="muted">TMDB n’a rien trouvé ? Essaie Google Images, puis colle ici l’adresse directe de l’image.</p>
-      <button id="editGoogleImages" type="button" class="secondary">🔎 Chercher sur Google Images</button>
+      <button id="editGoogleImages" type="button" class="secondary"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Chercher sur Google Images</button>
       <div class="field"><label for="editPosterUrl">Lien direct vers l’affiche</label><input id="editPosterUrl" type="url" placeholder="https://…"></div>
       <button id="editUsePosterUrl" type="button" class="secondary">Utiliser ce lien comme affiche</button>
     </div>
@@ -193,10 +222,14 @@
     <div class="field"><label for="sbPassword">Mot de passe</label><input id="sbPassword" type="password" autocomplete="current-password"></div>
     <button id="sbSave" type="button" class="secondary">Enregistrer et tester</button>
     <p class="muted" id="sbResult" role="status"></p>
-    <button id="backupNow" type="button">☁︎ Sauvegarder sur la seedbox</button>
+    <button id="backupNow" type="button"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg>Sauvegarder sur la seedbox</button>
     <h3 class="backup-h">Restaurer une sauvegarde</h3>
     <p class="muted">Toutes les versions sont gardées sur la seedbox (les 50 dernières sont proposées ici). La restauration remplace la bibliothèque de cet appareil.</p>
     <div id="backupList" class="backup-list"></div>
+    <h3 class="backup-h">Fichier</h3>
+    <p class="muted">Exporte ta bibliothèque dans un fichier JSON, ou importe un fichier exporté depuis Aldo Ciné.</p>
+    <div class="row backup-file"><button class="secondary" id="exportBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Exporter</button><button class="secondary" id="importBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Importer</button></div>
+    <input id="importFile" type="file" accept="application/json,.json" class="hidden">
     <h3 class="backup-h">Importer depuis BetaSeries</h3>
     <p class="muted">Récupère les films et séries marqués comme vus sur ton profil BetaSeries (il doit être public). Les titres déjà présents ne sont pas dupliqués.</p>
     <div class="field"><label for="bsLogin">Pseudo BetaSeries</label><input id="bsLogin" autocomplete="username" placeholder="Ton pseudo"></div>
@@ -226,7 +259,7 @@
     </div>
     <p class="aw-note hidden" id="awNote" role="status"></p>
     <div class="aw-story" id="awStory"><div class="aw-gallery aw-gallery-inside" id="awGalleryInside" aria-hidden="true"></div><div class="aw-content"><p class="aw-kicker" id="awGroup"></p><div class="aw-stats" id="awStats"></div><p class="aw-desc" id="awDesc"></p></div></div>
-    <div class="aw-nav"><button class="secondary" id="awPrev" type="button">← Précédente</button><button class="secondary" id="awNext" type="button">Suivante →</button></div>
+    <div class="aw-nav"><button class="secondary" id="awPrev" type="button"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg>Précédente</button><button class="secondary" id="awNext" type="button">Suivante<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></button></div>
     <div class="aw-dots" id="awDots"></div>
     <div class="aw-gallery" id="awGallery" aria-label="Affiches des titres de cette fiche"></div>
   </div>

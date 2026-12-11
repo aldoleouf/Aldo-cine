@@ -137,7 +137,7 @@
     return ticketBusy;
   }
   async function printTicket(entry) {
-    if (reduced() || !Element.prototype.animate) { app.notify("🎟️ Ticket ajouté à ta collection"); return; }
+    if (reduced() || !Element.prototype.animate) { app.notify("Ticket ajouté à ta collection"); return; }
     const fx = document.createElement("div");
     fx.className = "ticket-fx";
     fx.setAttribute("aria-hidden", "true");
@@ -180,7 +180,7 @@
       ], { duration: 850, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" }).finished;
       fall.cancel();
       if (target) { target.classList.remove("nav-bump"); void target.offsetWidth; target.classList.add("nav-bump"); }
-      app.notify("🎟️ Ticket ajouté à ta collection (Statistiques)");
+      app.notify("Ticket ajouté à ta collection (Statistiques)");
     } finally {
       fx.remove();
     }

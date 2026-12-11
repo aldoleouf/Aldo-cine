@@ -40,7 +40,7 @@
   let sending = false;
   async function backup(reason) {
     const entries = app.entries;
-    if (!hasLogin()) { if (reason !== "auto") app.notify("Renseigne d’abord ta seedbox (☁︎ Sauvegardes)."); return; }
+    if (!hasLogin()) { if (reason !== "auto") app.notify("Renseigne d’abord ta seedbox (Sauvegardes)."); return; }
     if (reason === "auto") {
       if (!entries.length || !navigator.onLine || sending || !hasLogin()) return;
       const before = Number(get(COUNT_KEY)) || 0;
@@ -53,7 +53,7 @@
       const result = await backupFetch("/api/backup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data, reason }) }, reason !== "auto");
       put(LAST_KEY, result.savedAt); put(COUNT_KEY, String(entries.length)); put(SIG_KEY, signature(entries));
       renderInfo();
-      if (reason !== "auto") app.notify("Sauvegardé sur la seedbox ✓ (" + app.plural(result.total, "titre", "titres") + ")");
+      if (reason !== "auto") app.notify("Sauvegardé sur la seedbox (" + app.plural(result.total, "titre", "titres") + ")");
     } catch (error) {
       if (reason !== "auto") app.notify(error.message); else console.warn("Sauvegarde automatique impossible", error);
     } finally { sending = false; }
@@ -70,7 +70,7 @@
     try {
       const { backups } = await backupFetch("/api/backup");
       box.innerHTML = backups.length ? backups.map(b => '<button type="button" class="backup-item" data-restore="' + app.esc(b.id) + '"><span><b>' + app.esc(fmt(b.savedAt)) + "</b><small>"
-        + b.movies + " films vus · " + b.series + " séries vues · " + b.todo + " à voir · " + (b.reason === "auto" ? "automatique" : "manuelle") + '</small></span><span aria-hidden="true">↺</span></button>').join("")
+        + b.movies + " films vus · " + b.series + " séries vues · " + b.todo + " à voir · " + (b.reason === "auto" ? "automatique" : "manuelle") + '</small></span>' + app.ic("refresh") + '</button>').join("")
         : '<p class="muted">Aucune sauvegarde sur la seedbox pour l’instant.</p>';
       box.querySelectorAll("[data-restore]").forEach(b => b.onclick = () => restore(b.dataset.restore));
     } catch (error) { box.innerHTML = '<p class="muted">' + app.esc(error.message) + "</p>"; }
@@ -120,8 +120,8 @@
         return e;
       });
       const { added, updated, skipped } = app.mergeItems(safe);
-      out.textContent = added + " ajouté(s), " + updated + " complété(s), " + skipped + " déjà à jour." + (result.warnings && result.warnings.length ? " ⚠️ " + result.warnings.join(" · ") : "");
-      app.notify("Import BetaSeries terminé ✓");
+      out.textContent = added + " ajouté(s), " + updated + " complété(s), " + skipped + " déjà à jour." + (result.warnings && result.warnings.length ? " Attention : " + result.warnings.join(" · ") : "");
+      app.notify("Import BetaSeries terminé");
       backup("auto");
     } catch (error) { out.textContent = error.message; }
     finally { btn.disabled = false; }
@@ -134,7 +134,7 @@
     btn.disabled = true; out.textContent = "Connexion à la seedbox…";
     try {
       const { backups } = await backupFetch("/api/backup");
-      out.textContent = "Connexion réussie ✓ " + (backups.length ? app.plural(backups.length, "sauvegarde trouvée", "sauvegardes trouvées") + "." : "Aucune sauvegarde pour l’instant.");
+      out.textContent = "Connexion réussie. " + (backups.length ? app.plural(backups.length, "sauvegarde trouvée", "sauvegardes trouvées") + "." : "Aucune sauvegarde pour l’instant.");
       if (app.entries.length) { await backup("manuelle"); }
       listBackups();
     } catch (error) { out.textContent = error.message; }
