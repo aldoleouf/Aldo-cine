@@ -187,8 +187,13 @@ button.counter[data-filter]:after{content:"↗";position:absolute;right:12px;top
 .provider{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:#242428;border:1px solid #3b3b42;font-size:12px;font-weight:600}
 .provider img{width:24px;height:24px;border-radius:6px;object-fit:cover}
 .providers-none{margin:0 0 6px;color:#f2dfac;font-size:13px}
-.torrent-btn{margin-top:10px;font-size:13px;padding:9px 14px;border-radius:999px;background:#242428;border:1px solid #3b3b42;color:var(--text);font-weight:700}
-.torrent-btn.primary{background:var(--accent);color:#111;border-color:transparent}
+.wish-btn{margin-top:10px;font-size:13px;padding:9px 14px;border-radius:999px;background:#242428;border:1px solid #3b3b42;color:var(--text);font-weight:700}
+.wish-btn.primary{background:var(--accent);color:#111;border-color:transparent}
+.wish-done{margin:10px 0 0;color:#9fe0b5;font-size:13px;font-weight:700}
+.dup-title{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:#ffffff55;text-underline-offset:3px}
+.dup-title:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+button.pill.dup-pill{cursor:pointer;padding:6px 10px;font-size:12px}
+button.pill.dup-pill:hover{background:#2f2f35}
 .providers-more{display:inline-block;margin-top:10px;margin-left:4px;font-size:12px;color:var(--muted,#9a9aa3)}
 .detail-links{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .detail-links a,.detail-links button{font-size:13px;padding:9px 14px;text-decoration:none;border-radius:999px;background:#242428;border:1px solid #3b3b42;color:var(--text);font-weight:700}

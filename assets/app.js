@@ -412,14 +412,13 @@ function renderDetail() {
   };
 }
 /* ---------- Où regarder en France (TMDB / JustWatch) ---------- */
-const ALDO_TORRENT_URL = "https://aldo-torrent.vercel.app/";
 const providerCache = new Map(); // id de l'œuvre → { state: "loading" | "ok" | "error", data }
 const PROVIDER_TTL = 6 * 3600 * 1000;
 function providersHtml(e) {
   const c = providerCache.get(e.id);
   const head = '<h3 class="providers-h">📍 Où regarder en France</h3>';
   if (!c || c.state === "loading") return head + '<p class="muted">Recherche des plateformes…</p>';
-  if (c.state === "error") return head + '<p class="muted">Impossible de vérifier les plateformes pour le moment.</p>' + torrentButton(false);
+  if (c.state === "error") return head + '<p class="muted">Impossible de vérifier les plateformes pour le moment.</p>' + wishButton(e, false);
   const d = c.data;
   const groups = (d.groups || []).map(g => '<div class="provider-group"><small>' + esc(g.label) + '</small><div class="provider-list">'
     + g.providers.map(p => '<span class="provider" title="' + esc(p.name) + '">' + (p.logo ? '<img src="' + esc(p.logo) + '" alt="" loading="lazy">' : "") + "<span>" + esc(p.name) + "</span></span>").join("")
@@ -427,18 +426,37 @@ function providersHtml(e) {
   const status = d.available ? ""
     : '<p class="providers-none">' + (groups ? "Sur aucune plateforme en abonnement en France pour l’instant." : "Pas disponible en France pour l’instant.") + "</p>";
   const more = d.link ? '<a class="providers-more" href="' + esc(d.link) + '" target="_blank" rel="noopener noreferrer">Voir le détail des offres ↗</a>' : "";
-  return head + status + groups + (d.available ? "" : torrentButton(true)) + more;
+  return head + status + groups + (d.available ? "" : wishButton(e, true)) + more;
 }
-function torrentButton(primary) {
-  return '<button type="button" class="torrent-btn' + (primary ? " primary" : "") + '" data-aldo-torrent>⬇︎ Télécharger avec Aldo Torrent</button>';
+const wishState = new Map(); // id de l'œuvre → "sending" | "done"
+function wishButton(e, primary) {
+  const st = wishState.get(e.id);
+  if (st === "done") return '<p class="wish-done">✓ Dans les envies de la Vidéothèque</p>';
+  return '<button type="button" class="wish-btn' + (primary ? " primary" : "") + '" data-wish' + (st === "sending" ? " disabled" : "") + ">"
+    + (st === "sending" ? "Ajout en cours…" : "＋ Ajouter aux envies de la Vidéothèque") + "</button>";
+}
+async function addWish(e) {
+  if (wishState.get(e.id)) return;
+  const refresh = () => { if (detailId === e.id && $("detailProviders")) $("detailProviders").innerHTML = providersHtml(e); };
+  wishState.set(e.id, "sending"); refresh();
+  try {
+    const r = await fetch("/api/wish", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: e.type === "tv" ? "tv" : "movie", title: e.title, year: e.year || "", tmdbId: e.tmdbId || "", poster: e.poster || "" }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error);
+    wishState.set(e.id, "done");
+    notify(d.alreadyMine ? "Déjà dans les envies de la Vidéothèque" : d.merged ? "Ajouté à une envie existante de la Vidéothèque" : "Ajouté aux envies de la Vidéothèque");
+  } catch (err) {
+    wishState.delete(e.id);
+    notify(err.message || "Impossible d’ajouter l’envie");
+  }
+  refresh();
 }
 function bindProviders(e) {
   const box = $("detailProviders");
   if (!box) return;
   box.onclick = ev => {
-    if (!ev.target.closest("[data-aldo-torrent]")) return;
-    copyTitle(e.title);
-    window.open(ALDO_TORRENT_URL, "_blank", "noopener");
+    if (ev.target.closest("[data-wish]")) addWish(e);
   };
 }
 async function loadProviders(e) {
@@ -795,10 +813,16 @@ $("searchForm").onsubmit = async ev => {
     if (!results.length) { box.innerHTML = '<div class="empty">Aucun résultat trouvé.</div>'; return; }
     box.innerHTML = '<div class="cards">' + results.map((x, i) => {
       const dup = findDuplicate(x);
-      return '<article class="item">' + posterImg(x, "poster", "w185") + '<div class="itembody"><h3>' + esc(x.title) + '</h3><p class="muted" style="margin:0">' + typeLabel(x) + (x.year ? " · " + esc(x.year) : "") + (x.genres.length ? " · " + esc(x.genres.slice(0, 3).join(", ")) : "") + "</p>"
-        + (dup ? '<span class="pill">Déjà dans ta bibliothèque</span>' : "")
+      return '<article class="item">' + posterImg(x, "poster", "w185") + '<div class="itembody"><h3>' + (dup ? '<button type="button" class="dup-title" data-dup="' + esc(dup.id) + '">' + esc(x.title) + "</button>" : esc(x.title)) + '</h3><p class="muted" style="margin:0">' + typeLabel(x) + (x.year ? " · " + esc(x.year) : "") + (x.genres.length ? " · " + esc(x.genres.slice(0, 3).join(", ")) : "") + "</p>"
+        + (dup ? '<button type="button" class="pill dup-pill" data-dup="' + esc(dup.id) + '">' + (dup.status === "todo" ? "Déjà dans « À voir »" : "Déjà dans ta bibliothèque") + " ›</button>" : "")
         + '<div class="itemactions"><button class="small" type="button" data-result="' + i + '" data-status="watched">＋ Découverte</button><button class="secondary small" type="button" data-result="' + i + '" data-status="rewatch">Revisionnage</button><button class="secondary small" type="button" data-result="' + i + '" data-status="todo">À voir</button></div></div></article>';
     }).join("") + "</div>";
+    box.querySelectorAll("[data-dup]").forEach(b => b.onclick = () => {
+      const e = findEntry(b.dataset.dup);
+      if (!e) return;
+      closeModal($("searchPanel"), { instant: true });
+      openDetail(e, null);
+    });
     box.querySelectorAll("[data-result]").forEach(b => b.onclick = async () => {
       addSource = sourceOf(b.closest(".item"));
       if (await addEntry(results[Number(b.dataset.result)], b.dataset.status)) closeModal($("searchPanel"));
